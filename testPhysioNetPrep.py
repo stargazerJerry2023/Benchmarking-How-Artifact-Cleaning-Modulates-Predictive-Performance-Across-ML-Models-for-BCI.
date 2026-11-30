@@ -50,8 +50,8 @@ FILTER_MODES = {
 }
 
 
-def load_subject(sub, runs, channels, mode="raw", tmin=-0.5, tmax=2.0, baseline=(-0.5, 0)):
-    """Returns (X, y) for one subject, or (None, None) if loading fails."""
+def load_subject(sub, runs=(4, 6, 8, 10, 12, 14), channels=("C3", "Cz", "C4"), mode="raw", tmin=-0.5, tmax=2.0, baseline=(-0.5, 0)):
+    """Returns (X, y) for one subject across all specified runs and multi-class annotations."""
     try:
         fnames = eegbci.load_data(sub, runs, update_path=False)
         X_runs, y_runs = [], []
@@ -63,14 +63,28 @@ def load_subject(sub, runs, channels, mode="raw", tmin=-0.5, tmax=2.0, baseline=
             raw = FILTER_MODES[mode](raw)
 
             events, event_id = mne.events_from_annotations(raw, verbose=False)
-            keep = {k: v for k, v in event_id.items() if k in ("T1", "T2")}
+            
+            # Dynamically capture all available target task keys (T1, T2, T3, T4)
+            valid_keys = [k for k in ("T1", "T2", "T3", "T4") if k in event_id]
+            if not valid_keys:
+                continue
+            keep = {k: event_id[k] for k in valid_keys}
             
             epochs = mne.Epochs(raw, events, keep, tmin=tmin, tmax=tmax,
                                 baseline=baseline, preload=True, verbose=False)
+            if len(epochs) == 0:
+                continue
+                
             epochs.pick(channels)
 
             X_runs.append(epochs.get_data())
-            y_runs.append((epochs.events[:, -1] == keep["T2"]).astype(int))
+            
+            # Safely map multi-class event labels based on active keys present
+            labels = np.array([list(keep.keys()).index(next(k for k, v in keep.items() if v == ev[-1])) for ev in epochs.events])
+            y_runs.append(labels)
+
+        if not X_runs:
+            return None, None
 
         return np.concatenate(X_runs), np.concatenate(y_runs)
 
@@ -79,10 +93,10 @@ def load_subject(sub, runs, channels, mode="raw", tmin=-0.5, tmax=2.0, baseline=
         return None, None
 
 
-def load_dataset(subjects=range(1, 110), runs=(4, 8, 12),
+def load_dataset(subjects=range(1, 110), runs=(4, 6, 8, 10, 12, 14),
                  channels=("C3", "Cz", "C4"), mode="raw",
                  tmin=-0.5, tmax=2.0, baseline=(-0.5, 0), n_jobs=-1):
-    """Returns dict: {subject_id: (X, y)} for successfully loaded subjects."""
+    """Returns dict: {subject_id: (X, y)} for successfully loaded subjects across all runs."""
     subjects = [s for s in subjects if s not in EXCLUDE]
     
     results = Parallel(n_jobs=n_jobs)(
@@ -91,7 +105,7 @@ def load_dataset(subjects=range(1, 110), runs=(4, 8, 12),
     )
     
     data = {s: r for s, r in zip(subjects, results) if r[0] is not None}
-    print(f"[{mode}] loaded {len(data)}/{len(subjects)} subjects")
+    print(f"[{mode}] loaded {len(data)}/{len(subjects)} subjects across runs {runs}")
     return data
 
 
