@@ -7,7 +7,6 @@ import numpy as np
 
 The scaled version of `testFileImport.py` contains more data values than the original `testFileImport.py`. 
 However, it currently has a slow runtime, 
-which we in the future plan to optimize to reduce execution time from the current very long time.
 
 """
 
@@ -58,6 +57,7 @@ for subject in SUBJECTS:
         # Map MNE event IDs to binary ML labels (0 and 1)
         # T1 (code 2) -> 0, T2 (code 3) -> 1
         labels = epochs.events[:, -1] - 2 
+        print("labels", labels)
         
         all_epochs_data.append(data)
         all_labels.append(labels)

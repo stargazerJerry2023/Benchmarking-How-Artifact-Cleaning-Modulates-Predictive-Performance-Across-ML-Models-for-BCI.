@@ -14,12 +14,14 @@ plotting the waveform traces across our target motor channels
 print("Downloads/Loading PhysioNet Data (Subject 1, Run 3)")
 subject = 1
 runs = [3]  
+print("Loading data...")
 raw_fnames = eegbci.load_data(subject, runs)
 raw = read_raw_edf(raw_fnames[0], preload=True)
 raw.rename_channels(lambda x: x.strip('.'))
 
 print("Extracts Events & Epochs")
 events, event_id = mne.events_from_annotations(raw)
+
 
 tmin, tmax = -0.5, 3.0
 epochs = mne.Epochs(
