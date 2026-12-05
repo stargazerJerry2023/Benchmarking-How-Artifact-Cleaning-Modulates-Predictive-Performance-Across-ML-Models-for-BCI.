@@ -6,6 +6,7 @@
 **Group Members:** Khushi Patel and Matthew Ortega, Gerardo Vega
 **Repository:**  
 
+## Instructions
 
 ## 1. Project Description
 
