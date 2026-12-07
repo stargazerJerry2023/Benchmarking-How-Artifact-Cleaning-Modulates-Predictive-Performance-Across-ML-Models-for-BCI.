@@ -1,0 +1,28 @@
+{
+    "Hands_Left_vs_Right": {
+        "Filter-bank spatial TS + shrink LDA": {
+            "mean": 67.81657848324517,
+            "std": 12.560382481136394,
+            "median": 65.92592592592592,
+            "above_50_count": 101,
+            "above_80_count": 23,
+            "total_subjects": 105,
+            "responsive_mean": 68.57352401906857,
+            "above_80_mean": 86.31239935587763,
+            "used_executed_training": false
+        }
+    },
+    "Fists_vs_Feet": {
+        "Filter-bank spatial TS + shrink LDA": {
+            "mean": 74.70194003527338,
+            "std": 15.672452666286087,
+            "median": 77.77777777777779,
+            "above_50_count": 96,
+            "above_80_count": 48,
+            "total_subjects": 105,
+            "responsive_mean": 77.39197530864197,
+            "above_80_mean": 88.98148148148148,
+            "used_executed_training": true
+        }
+    }
+}

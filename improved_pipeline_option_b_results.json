@@ -1,0 +1,86 @@
+{
+    "Hands_Left_vs_Right": {
+        "C.       Spatial TS (8-30Hz) + shrink LDA": {
+            "mean": 67.0546737213404,
+            "std": 14.620273028941769,
+            "median": 65.18518518518519,
+            "above_50_count": 94,
+            "total_subjects": 105,
+            "responsive_mean": 69.57446808510639
+        },
+        "C+exec. Spatial TS + executed training data": {
+            "mean": 67.03350970017638,
+            "std": 15.246316940658195,
+            "median": 65.18518518518519,
+            "above_50_count": 92,
+            "total_subjects": 105,
+            "responsive_mean": 70.02415458937197
+        },
+        "E.       Spatio-Temporal TS (delay=4) + shrink LDA": {
+            "mean": 65.6437389770723,
+            "std": 14.518151725698555,
+            "median": 62.962962962962976,
+            "above_50_count": 92,
+            "total_subjects": 105,
+            "responsive_mean": 68.60708534621578
+        },
+        "E+exec. Spatio-Temporal TS + exec data + LDA": {
+            "mean": 66.89241622574956,
+            "std": 14.620283241145843,
+            "median": 64.44444444444444,
+            "above_50_count": 92,
+            "total_subjects": 105,
+            "responsive_mean": 69.9194847020934
+        },
+        "F+exec. Spatio-Temporal TS + exec data + SVM": {
+            "mean": 65.17813051146385,
+            "std": 14.139269858302065,
+            "median": 60.74074074074075,
+            "above_50_count": 92,
+            "total_subjects": 105,
+            "responsive_mean": 67.85024154589371
+        }
+    },
+    "Fists_vs_Feet": {
+        "C.       Spatial TS (8-30Hz) + shrink LDA": {
+            "mean": 72.81128747795415,
+            "std": 15.220863599483355,
+            "median": 72.5925925925926,
+            "above_50_count": 100,
+            "total_subjects": 105,
+            "responsive_mean": 74.31111111111113
+        },
+        "C+exec. Spatial TS + executed training data": {
+            "mean": 74.0952380952381,
+            "std": 15.397859320303702,
+            "median": 72.59259259259261,
+            "above_50_count": 97,
+            "total_subjects": 105,
+            "responsive_mean": 76.44902634593356
+        },
+        "E.       Spatio-Temporal TS (delay=4) + shrink LDA": {
+            "mean": 70.70899470899472,
+            "std": 16.349769115272252,
+            "median": 68.8888888888889,
+            "above_50_count": 95,
+            "total_subjects": 105,
+            "responsive_mean": 73.54385964912282
+        },
+        "E+exec. Spatio-Temporal TS + exec data + LDA": {
+            "mean": 72.40211640211642,
+            "std": 16.506905408037085,
+            "median": 73.33333333333336,
+            "above_50_count": 97,
+            "total_subjects": 105,
+            "responsive_mean": 74.79954180985109
+        },
+        "F+exec. Spatio-Temporal TS + exec data + SVM": {
+            "mean": 70.82186948853615,
+            "std": 15.89353014952018,
+            "median": 69.62962962962963,
+            "above_50_count": 94,
+            "total_subjects": 105,
+            "responsive_mean": 73.9952718676123
+        }
+    }
+}

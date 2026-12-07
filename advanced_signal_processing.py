@@ -1,8 +1,8 @@
 """
-PhysioNet EEGBCI separate task evaluation script:
-  - Evaluates Left vs. Right Hands (Imagery [4, 8, 12] + Exec [3, 7, 11])
-  - Evaluates Fists vs. Feet (Imagery [6, 10, 14] + Exec [5, 9, 13])
-  - Maintains Euclidean Alignment, Tangent Space mapping, and Spatio-Temporal embeddings.
+PhysioNet EEGBCI filter-bank evaluation:
+  - Left vs. Right Hands, imagery runs [4, 8, 12]
+  - Fists vs. Feet, imagery runs [6, 10, 14], with executed runs [5, 9, 13] added to training
+  - Five fixed bands, shrinkage covariance, spatial tangent space, shrinkage LDA
 """
 from joblib import Parallel, delayed
 import mne
@@ -11,13 +11,13 @@ from mne.io import read_raw_edf
 from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.pipeline import Pipeline
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
-from sklearn.svm import LinearSVC
 from sklearn.preprocessing import StandardScaler
+from sklearn.covariance import oas
 from sklearn.model_selection import RepeatedStratifiedKFold
 import numpy as np
 import json
 
-from testPhysioNetPrep import apply_butterworth_bandpass, SFREQ, EXCLUDE
+from eeg_preprocessor import apply_butterworth_bandpass, SFREQ, EXCLUDE
 
 mne.set_log_level("WARNING")
 
@@ -41,9 +41,10 @@ CHANNELS = [
     'C3', 'C1', 'Cz', 'C2', 'C4',
     'CP3', 'CP1', 'CPz', 'CP2', 'CP4'
 ]
-TMIN, TMAX = 0.5, 2.5          
-BANDS = [(8, 30)]              
-WIDE_IDX = 0
+TMIN, TMAX = 0.5, 2.5
+BANDS = [(8, 12), (12, 16), (16, 20), (20, 24), (24, 30)]
+BAND_IDX = tuple(range(len(BANDS)))
+MODEL_NAME = "Filter-bank spatial TS + shrink LDA"
 
 
 def euclidean_align(X_run):
@@ -104,10 +105,13 @@ def load_runs(sub, runs, align=True):
     return np.concatenate(X_runs), np.concatenate(y_runs)
 
 
-def load_subject_paradigm(sub, imagery_runs, exec_runs):
+def load_subject_paradigm(sub, imagery_runs, exec_runs, use_exec):
     try:
         Xi, yi = load_runs(sub, imagery_runs, align=True)
-        Xe, ye = load_runs(sub, exec_runs, align=True)
+        if use_exec:
+            Xe, ye = load_runs(sub, exec_runs, align=True)
+        else:
+            Xe, ye = None, None
         return Xi, yi, Xe, ye
     except Exception as e:
         print(f"Subject {sub} failed: {e}")
@@ -115,7 +119,7 @@ def load_subject_paradigm(sub, imagery_runs, exec_runs):
 
 
 class SpatioTemporalTangentSpace(BaseEstimator, TransformerMixin):
-    def __init__(self, band_idx=(WIDE_IDX,), delay=4):
+    def __init__(self, band_idx=BAND_IDX, delay=0):
         self.band_idx = band_idx
         self.delay = delay
 
@@ -127,7 +131,7 @@ class SpatioTemporalTangentSpace(BaseEstimator, TransformerMixin):
                 x_aug = np.vstack([x[:, d:], x[:, :-d]])
             else:
                 x_aug = x
-            c = np.cov(x_aug)
+            c = oas(x_aug.T)[0]
             covs.append(c / np.trace(c))
         return np.stack(covs)
 
@@ -169,56 +173,26 @@ class SpatioTemporalTangentSpace(BaseEstimator, TransformerMixin):
         return np.concatenate(band_vecs, axis=1)
 
 
-def make_C_spatial():
+def make_filterbank_spatial():
     return Pipeline([
-        ("ts", SpatioTemporalTangentSpace((WIDE_IDX,), delay=0)),
+        ("ts", SpatioTemporalTangentSpace(BAND_IDX, delay=0)),
         ("scale", StandardScaler()),
         ("lda", LinearDiscriminantAnalysis(solver="lsqr", shrinkage="auto"))
     ])
 
 
-def make_E_spatiotemporal():
-    return Pipeline([
-        ("ts", SpatioTemporalTangentSpace((WIDE_IDX,), delay=4)),
-        ("scale", StandardScaler()),
-        ("lda", LinearDiscriminantAnalysis(solver="lsqr", shrinkage="auto"))
-    ])
-
-
-def make_F_svm():
-    return Pipeline([
-        ("ts", SpatioTemporalTangentSpace((WIDE_IDX,), delay=4)),
-        ("scale", StandardScaler()),
-        ("svm", LinearSVC(C=0.02, dual="auto", max_iter=3000, random_state=42))
-    ])
-
-
-MODELS = {
-    "C.       Spatial TS (8-30Hz) + shrink LDA":         (make_C_spatial, False),
-    "C+exec. Spatial TS + executed training data":        (make_C_spatial, True),
-    "E.       Spatio-Temporal TS (delay=4) + shrink LDA": (make_E_spatiotemporal, False),
-    "E+exec. Spatio-Temporal TS + exec data + LDA":      (make_E_spatiotemporal, True),
-    "F+exec. Spatio-Temporal TS + exec data + SVM":      (make_F_svm, True),
-}
-
-
-def score_subject(Xi, yi, Xe, ye):
+def score_subject(Xi, yi, Xe, ye, use_exec):
+    """Scores one subject. Executed trials are added to training only."""
     cv = RepeatedStratifiedKFold(n_splits=5, n_repeats=3, random_state=0)
-    splits = list(cv.split(Xi, yi))
-    out = {}
-    
-    for name, (factory, use_exec) in MODELS.items():
-        accs = []
-        for tr, te in splits:
-            Xtr, ytr = Xi[tr], yi[tr]
-            if use_exec:
-                if len(np.unique(ye)) == len(np.unique(yi)):
-                    Xtr = np.concatenate([Xtr, Xe])
-                    ytr = np.concatenate([ytr, ye])
-            m = factory().fit(Xtr, ytr)
-            accs.append((m.predict(Xi[te]) == yi[te]).mean())
-        out[name] = np.mean(accs)
-    return out
+    accs = []
+    for tr, te in cv.split(Xi, yi):
+        Xtr, ytr = Xi[tr], yi[tr]
+        if use_exec and len(np.unique(ye)) == len(np.unique(yi)):
+            Xtr = np.concatenate([Xtr, Xe])
+            ytr = np.concatenate([ytr, ye])
+        m = make_filterbank_spatial().fit(Xtr, ytr)
+        accs.append((m.predict(Xi[te]) == yi[te]).mean())
+    return np.mean(accs)
 
 
 if __name__ == "__main__":
@@ -230,44 +204,45 @@ if __name__ == "__main__":
         print(f"Evaluating Paradigm: {paradigm_name}")
         print()
 
+        use_exec = paradigm_name == "Fists_vs_Feet"
         loaded = Parallel(n_jobs=-1)(
-            delayed(load_subject_paradigm)(s, runs_dict["imagery"], runs_dict["exec"]) for s in subs
+            delayed(load_subject_paradigm)(s, runs_dict["imagery"], runs_dict["exec"], use_exec)
+            for s in subs
         )
         data = [r for r in loaded if r is not None]
         print(f"Loaded {len(data)}/{len(subs)} subjects for {paradigm_name}")
 
         if not data:
             continue
+        results = Parallel(n_jobs=-1)(
+            delayed(score_subject)(*d, use_exec) for d in data
+        )
 
-        results = Parallel(n_jobs=-1)(delayed(score_subject)(*d) for d in data)
+        sc_pct = np.array(results) * 100
+        reached_80 = sc_pct[sc_pct >= 80.0]
+        resp = sc_pct[sc_pct >= 50.0]
+        summary = {
+            "mean": float(sc_pct.mean()),
+            "std": float(sc_pct.std()),
+            "median": float(np.median(sc_pct)),
+            "above_50_count": int((sc_pct >= 50.0).sum()),
+            "above_80_count": int((sc_pct >= 80.0).sum()),
+            "total_subjects": int(len(sc_pct)),
+            "responsive_mean": float(resp.mean()) if len(resp) else 0.0,
+            "above_80_mean": float(reached_80.mean()) if len(reached_80) else 0.0,
+            "used_executed_training": use_exec,
+        }
+        final_summary[paradigm_name] = {MODEL_NAME: summary}
 
-        paradigm_summary = {}
-        for name in results[0]:
-            sc = np.array([r[name] for r in results])
-            sc_pct = sc * 100  
-            
-            resp = sc_pct[sc_pct >= 50.0]
-            resp_mean = float(resp.mean()) if len(resp) > 0 else 0.0
+        print(
+            f"[{MODEL_NAME}] -> All Mean: {sc_pct.mean():.2f}% (+/- {sc_pct.std():.2f}%) "
+            f"| Median: {np.median(sc_pct):.2f}% "
+            f"| >=50%: {(sc_pct >= 50.0).sum()}/{len(sc_pct)} "
+            f"| >=80%: {(sc_pct >= 80.0).sum()}/{len(sc_pct)}"
+        )
 
-            paradigm_summary[name] = {
-                "mean": float(sc_pct.mean()),
-                "std": float(sc_pct.std()),
-                "median": float(np.median(sc_pct)),
-                "above_50_count": int((sc_pct >= 50.0).sum()),
-                "total_subjects": int(len(sc_pct)),
-                "responsive_mean": resp_mean
-            }
-
-            print(
-                f"[{name}] -> All Mean: {sc_pct.mean():.2f}% (+/- {sc_pct.std():.2f}%) "
-                f"| Median: {np.median(sc_pct):.2f}% "
-                f"| >=50%: {(sc_pct >= 50.0).sum()}/{len(sc_pct)}"
-            )
-
-        final_summary[paradigm_name] = paradigm_summary
-
-    with open("improved_pipeline_option_b_results.json", "w") as f:
+    with open("filterbank_pipeline_results.json", "w") as f:
         json.dump(final_summary, f, indent=4)
-        
-    print("\nSaved separate paradigm benchmark results to 'improved_pipeline_option_b_results.json'")
+
+    print("\nSaved filter-bank results to 'filterbank_pipeline_results.json'")
     print("\nBenchmark Complete")

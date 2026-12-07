@@ -1,0 +1,70 @@
+{
+    "Hands_Left_vs_Right": {
+        "State 0 (Raw Baseline)": {
+            "mean": 55.160493827160494,
+            "std": 9.504858013929491,
+            "median": 54.074074074074076,
+            "above_50_count": 71,
+            "total_subjects": 105,
+            "responsive_mean": 59.73917579551383
+        },
+        "State 1 (Notch 60Hz)": {
+            "mean": 55.2310405643739,
+            "std": 9.401405581470094,
+            "median": 53.33333333333334,
+            "above_50_count": 75,
+            "total_subjects": 105,
+            "responsive_mean": 59.25925925925926
+        },
+        "State 3 (Butterworth 8-30Hz)": {
+            "mean": 58.33509700176367,
+            "std": 11.240298223788677,
+            "median": 57.03703703703703,
+            "above_50_count": 79,
+            "total_subjects": 105,
+            "responsive_mean": 62.953586497890306
+        },
+        "State 5 (Combined DSP)": {
+            "mean": 58.33509700176367,
+            "std": 11.240298223788677,
+            "median": 57.03703703703703,
+            "above_50_count": 79,
+            "total_subjects": 105,
+            "responsive_mean": 62.953586497890306
+        }
+    },
+    "Fists_vs_Feet": {
+        "State 0 (Raw Baseline)": {
+            "mean": 53.333333333333336,
+            "std": 9.233756766760544,
+            "median": 52.5925925925926,
+            "above_50_count": 68,
+            "total_subjects": 105,
+            "responsive_mean": 58.38779956427015
+        },
+        "State 1 (Notch 60Hz)": {
+            "mean": 53.559082892416235,
+            "std": 9.383713198396375,
+            "median": 52.5925925925926,
+            "above_50_count": 67,
+            "total_subjects": 105,
+            "responsive_mean": 58.77280265339967
+        },
+        "State 3 (Butterworth 8-30Hz)": {
+            "mean": 57.686067019400355,
+            "std": 12.124593345976331,
+            "median": 58.518518518518526,
+            "above_50_count": 75,
+            "total_subjects": 105,
+            "responsive_mean": 63.48641975308642
+        },
+        "State 5 (Combined DSP)": {
+            "mean": 57.686067019400355,
+            "std": 12.124593345976331,
+            "median": 58.518518518518526,
+            "above_50_count": 75,
+            "total_subjects": 105,
+            "responsive_mean": 63.48641975308642
+        }
+    }
+}

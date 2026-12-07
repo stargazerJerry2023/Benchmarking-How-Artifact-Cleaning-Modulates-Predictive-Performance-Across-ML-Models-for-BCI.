@@ -16,7 +16,7 @@ from sklearn.model_selection import RepeatedStratifiedKFold
 import numpy as np
 import json
 
-from testPhysioNetPrep import FILTER_MODES, SFREQ, EXCLUDE
+from eeg_preprocessor import FILTER_MODES, SFREQ, EXCLUDE
 
 mne.set_log_level("WARNING")
 
