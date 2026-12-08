@@ -175,6 +175,30 @@ The **bandpass is the cleaning step that matters**: +3.2 points on hands and +4.
 
 ## 8. Plan vs. what we built
 
+### 7.4 Pushing toward 80%: longer windows, more channels, cross-subject pooling
+(`transfer_learning_experiment.py`, all 105 subjects, same 5×3 CV)
+
+Following the transfer-learning literature (He & Wu 2020; Zanini et al. 2018), each run is
+Euclidean-aligned so subjects share one feature space, and we compared training on each
+person's own trials ("own") with adding every other subject's trials ("pooled").
+
+| Setting | Hands own | Hands pooled | Fists/feet own | Fists/feet pooled |
+| --- | ---: | ---: | ---: | ---: |
+| 15 ch, 0.5–2.5 s (reproduces sec. 7.3) | 67.0% | 65.9% | 74.8% | 69.2% |
+| 15 ch, 0.5–4.0 s | 68.8% | 65.4% | 76.3% | 69.5% |
+| 21 ch, 0.5–2.5 s | 67.9% | 65.6% | 75.7% | 70.2% |
+| 21 ch, 0.5–4.0 s | **69.6%** | 65.6% | **76.6%** | 69.8% |
+
+- Using more of each trial (3.5 s instead of 2 s) and 21 channels is the best setting on both
+  tasks: hands 69.6% (22/105 people ≥ 80%) and fists vs feet 76.6% (median 77.8%,
+  48/105 people ≥ 80%), about +2 points over the filter-bank model in section 7.3.
+- Pooling other subjects lowers the mean by 1–7 points. Motor-imagery patterns differ
+  enough between people that a model trained mostly on others ignores the individual.
+  This is why published ~80% results from pooled deep-learning models (section 9) are a
+  different setting from ours.
+- No setting reaches an 80% mean. Roughly half the subjects already exceed 80% on fists vs
+  feet; the gap comes from low-performing ("BCI-inefficient") subjects, not from cleaning.
+
 | Proposal | Status |
 | --- | --- |
 | State 0 raw, State 1 notch, State 3 bandpass, State 5 combined | Built and evaluated on 105 subjects |
