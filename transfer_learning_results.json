@@ -1,0 +1,134 @@
+{
+    "Hands_Left_vs_Right": {
+        "own | 15ch_2s": {
+            "mean": 66.99735449735451,
+            "std": 12.36394277683192,
+            "median": 65.27777777777779,
+            "above_50_count": 100,
+            "above_80_count": 19,
+            "total_subjects": 105
+        },
+        "pooled | 15ch_2s": {
+            "mean": 65.91798941798942,
+            "std": 13.147465729152572,
+            "median": 65.18518518518519,
+            "above_50_count": 93,
+            "above_80_count": 16,
+            "total_subjects": 105
+        },
+        "own | 15ch_3.5s": {
+            "mean": 68.81746031746032,
+            "std": 12.902360590313641,
+            "median": 68.14814814814815,
+            "above_50_count": 98,
+            "above_80_count": 21,
+            "total_subjects": 105
+        },
+        "pooled | 15ch_3.5s": {
+            "mean": 65.40476190476191,
+            "std": 14.942938350568882,
+            "median": 62.96296296296296,
+            "above_50_count": 90,
+            "above_80_count": 24,
+            "total_subjects": 105
+        },
+        "own | 21ch_2s": {
+            "mean": 67.9453262786596,
+            "std": 10.83241072390025,
+            "median": 66.66666666666667,
+            "above_50_count": 103,
+            "above_80_count": 15,
+            "total_subjects": 105
+        },
+        "pooled | 21ch_2s": {
+            "mean": 65.58906525573194,
+            "std": 12.731795723616035,
+            "median": 64.44444444444444,
+            "above_50_count": 93,
+            "above_80_count": 21,
+            "total_subjects": 105
+        },
+        "own | 21ch_3.5s": {
+            "mean": 69.5952380952381,
+            "std": 12.075858284703576,
+            "median": 67.40740740740742,
+            "above_50_count": 102,
+            "above_80_count": 22,
+            "total_subjects": 105
+        },
+        "pooled | 21ch_3.5s": {
+            "mean": 65.5952380952381,
+            "std": 12.493161347961761,
+            "median": 64.44444444444444,
+            "above_50_count": 96,
+            "above_80_count": 14,
+            "total_subjects": 105
+        }
+    },
+    "Fists_vs_Feet": {
+        "own | 15ch_2s": {
+            "mean": 74.84744268077601,
+            "std": 15.443796171416784,
+            "median": 77.03703703703704,
+            "above_50_count": 97,
+            "above_80_count": 50,
+            "total_subjects": 105
+        },
+        "pooled | 15ch_2s": {
+            "mean": 69.20723104056437,
+            "std": 15.33135506311553,
+            "median": 71.1111111111111,
+            "above_50_count": 94,
+            "above_80_count": 31,
+            "total_subjects": 105
+        },
+        "own | 15ch_3.5s": {
+            "mean": 76.30246913580245,
+            "std": 15.412360922502376,
+            "median": 78.51851851851852,
+            "above_50_count": 101,
+            "above_80_count": 48,
+            "total_subjects": 105
+        },
+        "pooled | 15ch_3.5s": {
+            "mean": 69.52557319223986,
+            "std": 15.532993081413222,
+            "median": 71.1111111111111,
+            "above_50_count": 93,
+            "above_80_count": 31,
+            "total_subjects": 105
+        },
+        "own | 21ch_2s": {
+            "mean": 75.73809523809524,
+            "std": 14.192084246696943,
+            "median": 76.29629629629629,
+            "above_50_count": 100,
+            "above_80_count": 45,
+            "total_subjects": 105
+        },
+        "pooled | 21ch_2s": {
+            "mean": 70.20723104056438,
+            "std": 14.904904233022059,
+            "median": 71.11111111111111,
+            "above_50_count": 96,
+            "above_80_count": 33,
+            "total_subjects": 105
+        },
+        "own | 21ch_3.5s": {
+            "mean": 76.6437389770723,
+            "std": 14.048174099533215,
+            "median": 77.77777777777779,
+            "above_50_count": 103,
+            "above_80_count": 48,
+            "total_subjects": 105
+        },
+        "pooled | 21ch_3.5s": {
+            "mean": 69.84744268077601,
+            "std": 14.60132204805597,
+            "median": 71.11111111111111,
+            "above_50_count": 91,
+            "above_80_count": 33,
+            "total_subjects": 105
+        }
+    }
+}
