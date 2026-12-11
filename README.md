@@ -56,6 +56,21 @@ tests/                           pytest unit tests (run by GitHub Actions)
 .github/workflows/tests.yml      CI workflow
 Makefile, requirements.txt       build / install
 ```
+**What we built, and why**
+
+Three scripts do the work. They do not feed each other. Each one trains during cross-validation and writes its own summary. There is no later step that combines the two accuracies into one prediction.
+
+eeg_preprocessor.py loads a recording, resamples it to 160 Hz, and can leave it raw, notch out 60 Hz, keep 8–30 Hz, or do both. Both scoring scripts import the sampling rate, the excluded subjects, and the filters from this file.
+
+baseline_signal_processing.py is the cleaning comparison. It keeps three motor channels, C3, Cz, and C4, cuts each trial from 0.5 seconds before the cue to 2.0 seconds after it, and subtracts a baseline. It classifies with Common Spatial Patterns plus linear discriminant analysis. We chose this model because it is the standard simple benchmark for two-class motor imagery, so a gain from filtering is easy to see. It repeats that model on four versions of the signal: raw, 60 Hz notch, 8–30 Hz bandpass, and notch plus bandpass.
+
+advanced_signal_processing.py asks a second question: once the signal is limited to the motor band, does the pattern across channels beat the three-channel benchmark? It keeps 15 channels around the motor area, cuts each trial from 0.5 to 2.5 seconds after the cue, recenters each run, and classifies a covariance pattern (tangent space) with shrinkage linear discriminant analysis. The first advanced run used one 8–30 Hz band and five models: spatial, spatial plus real-movement training, a 25 ms delay, that delay plus real-movement training, and the delay with a linear support-vector machine.
+
+We then changed this script to the single best idea from that run. The motor band is split into five fixed bands, 8–12, 12–16, 16–20, 20–24, and 24–30 Hz, chosen before seeing the test trials. Each trial uses a shrinkage covariance. The classifier stays the spatial tangent-space model. Real-movement trials are added only for fists versus feet, because the first advanced run showed that they did not help hands.
+
+The five models named in the proposal were not the ones we ran. Logistic regression, decision trees, XGBoost, a 1D convolutional network, and K-Means are not in the code. The finished classifiers are Common Spatial Patterns plus linear discriminant analysis, and a linear support-vector machine.
+
+
 
 ### Testing our Components 
 
