@@ -2,7 +2,7 @@
 
 **Course:** BU CS 506 – Data Science Tools & Applications
 **Group Members:** Khushi Patel, Matthew Ortega, Gerardo Vega
-**Presentation video:** https://youtu.be/yrDAapvpboI?si=zZVyPu2rbUgWfmOF 
+**Presentation video:** [![Watch the demo video](https://img.youtube.com/vi/yrDAapvpboI/0.jpg)](https://www.youtube.com/watch?v=yrDAapvpboI)
 **Full report notebook:** [`Report.ipynb`](Report.ipynb)
 
 ---
